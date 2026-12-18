@@ -1,0 +1,8 @@
+name = "waldorf-tanzkalender"
+compatibility_date = "2026-12-18"
+pages_build_output_dir = "./public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "waldorf-tanzkalender"
+database_id = "YOUR_DATABASE_ID"
