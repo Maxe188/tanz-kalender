@@ -1,7 +1,7 @@
 {
   "name": "Waldorf Tanzkalender",
   "short_name": "Tanzkalender",
-  "description": "Abschlussbälle und Tanzabende an Waldorfschulen",
+  "description": "Bälle und Tanzabende im Überblick",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0b0507",
