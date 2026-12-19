@@ -1,642 +1,158 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f3eb">
-  <meta name="description" content="Finde Tanzveranstaltungen und Bälle an Waldorfschulen in deiner Nähe.">
-  <title>Waldorf Tanzkalender</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --ink: #20352d;
-      --muted: #64736a;
-      --paper: #f6f3eb;
-      --card: #fffefa;
-      --green: #315d49;
-      --green-dark: #244635;
-      --line: #e4e0d5;
-      --gold: #c28b42;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-synthesis: none;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      color: var(--ink);
-      background: var(--paper);
-      line-height: 1.55;
-    }
-
-    button, input, select, textarea { font: inherit; }
-    button { cursor: pointer; }
-
-    .hero {
-      padding: 3.5rem 1.25rem 2.5rem;
-      text-align: center;
-      background:
-        radial-gradient(ellipse at 50% 0, rgb(255 255 255 / 75%), transparent 72%),
-        var(--paper);
-    }
-
-    .hero-inner, main, .filters-inner, footer {
-      width: min(100% - 2rem, 760px);
-      margin-inline: auto;
-    }
-
-    .eyebrow {
-      margin: 0 0 .45rem;
-      color: var(--green);
-      font-size: .75rem;
-      font-weight: 750;
-      letter-spacing: .14em;
-      text-transform: uppercase;
-    }
-
-    h1, h2, h3, .date-day {
-      font-family: Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(2.4rem, 10vw, 4.6rem);
-      font-weight: 500;
-      letter-spacing: -.045em;
-      line-height: 1.05;
-    }
-
-    .hero p:last-child {
-      max-width: 34rem;
-      margin: 1rem auto 0;
-      color: var(--muted);
-      font-size: 1.05rem;
-    }
-
-    .filters {
-      position: sticky;
-      z-index: 5;
-      top: 0;
-      padding: .8rem 0;
-      border-block: 1px solid var(--line);
-      background: rgb(246 243 235 / 94%);
-      backdrop-filter: blur(12px);
-    }
-
-    .filters-inner {
-      display: flex;
-      flex-wrap: wrap;
-      gap: .65rem 1.5rem;
-      align-items: center;
-    }
-
-    .filter-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: .35rem;
-      align-items: center;
-    }
-
-    .filter-label {
-      margin-right: .25rem;
-      color: var(--muted);
-      font-size: .8rem;
-      font-weight: 700;
-    }
-
-    .chip {
-      min-height: 2rem;
-      padding: .3rem .75rem;
-      border: 1px solid transparent;
-      border-radius: 999px;
-      color: var(--ink);
-      background: transparent;
-      font-size: .84rem;
-    }
-
-    .chip[aria-pressed="true"] {
-      border-color: var(--green);
-      color: white;
-      background: var(--green);
-    }
-
-    main { padding-block: 2rem 7rem; }
-
-    .month-section + .month-section { margin-top: 2rem; }
-
-    .month-heading {
-      margin: 0 0 .8rem;
-      color: var(--green-dark);
-      font-size: 1.45rem;
-      font-weight: 500;
-      text-transform: capitalize;
-    }
-
-    .event-list { display: grid; gap: .8rem; }
-
-    .event-card {
-      display: grid;
-      grid-template-columns: 4.1rem minmax(0, 1fr);
-      gap: .75rem;
-      padding: 1rem;
-      border: 1px solid var(--line);
-      border-radius: 1rem;
-      background: var(--card);
-      box-shadow: 0 4px 18px rgb(34 49 40 / 4%);
-    }
-
-    .date-block {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      align-self: start;
-      min-height: 4.5rem;
-      border-radius: .75rem;
-      color: var(--green-dark);
-      background: #edf1e9;
-    }
-
-    .date-day {
-      font-size: 1.9rem;
-      line-height: 1;
-    }
-
-    .date-month {
-      margin-top: .2rem;
-      font-size: .72rem;
-      font-weight: 750;
-      letter-spacing: .06em;
-      text-transform: uppercase;
-    }
-
-    .event-content { min-width: 0; }
-
-    .event-type {
-      display: inline-block;
-      margin-bottom: .15rem;
-      color: #80602e;
-      font-size: .72rem;
-      font-weight: 750;
-      letter-spacing: .07em;
-      text-transform: uppercase;
-    }
-
-    .event-title {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 600;
-      line-height: 1.25;
-      overflow-wrap: anywhere;
-    }
-
-    .event-place, .event-meta {
-      margin: .35rem 0 0;
-      color: var(--muted);
-      font-size: .9rem;
-    }
-
-    .event-meta { color: var(--ink); }
-    .event-meta span + span::before { content: " · "; color: var(--muted); }
-
-    details { margin-top: .5rem; }
-    summary {
-      width: fit-content;
-      color: var(--green);
-      font-size: .88rem;
-      font-weight: 650;
-      cursor: pointer;
-    }
-
-    .description {
-      margin: .5rem 0 0;
-      color: var(--muted);
-      font-size: .9rem;
-      white-space: pre-line;
-      overflow-wrap: anywhere;
-    }
-
-    .empty-state {
-      padding: 2.5rem 1rem;
-      border: 1px dashed #c9c8b9;
-      border-radius: 1rem;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    .empty-state h2 {
-      margin: 0 0 .4rem;
-      color: var(--ink);
-      font-size: 1.5rem;
-      font-weight: 500;
-    }
-
-    .report-button {
-      position: fixed;
-      z-index: 6;
-      right: max(1rem, calc((100vw - 760px) / 2));
-      bottom: max(1rem, env(safe-area-inset-bottom));
-      padding: .85rem 1.15rem;
-      border: 0;
-      border-radius: 999px;
-      color: white;
-      background: var(--green);
-      box-shadow: 0 5px 20px rgb(28 54 39 / 25%);
-      font-weight: 700;
-    }
-
-    .report-button:hover { background: var(--green-dark); }
-
-    dialog {
-      width: min(calc(100% - 2rem), 540px);
-      max-height: min(90vh, 760px);
-      padding: 0;
-      border: 1px solid var(--line);
-      border-radius: 1rem;
-      color: var(--ink);
-      background: var(--card);
-      box-shadow: 0 18px 70px rgb(0 0 0 / 25%);
-    }
-
-    dialog::backdrop { background: rgb(20 34 27 / 55%); }
-
-    .dialog-content { padding: 1.25rem; }
-    .dialog-header {
-      display: flex;
-      justify-content: space-between;
-      gap: 1rem;
-      align-items: start;
-    }
-
-    .dialog-header h2 {
-      margin: 0;
-      font-size: 1.7rem;
-      font-weight: 500;
-    }
-
-    .close-button {
-      width: 2.3rem;
-      height: 2.3rem;
-      border: 1px solid var(--line);
-      border-radius: 50%;
-      color: var(--ink);
-      background: transparent;
-      font-size: 1.25rem;
-    }
-
-    .form-grid { display: grid; gap: .85rem; margin-top: 1rem; }
-    .field { display: grid; gap: .25rem; }
-    .field label { font-size: .88rem; font-weight: 700; }
-    .field input, .field select, .field textarea {
-      width: 100%;
-      min-height: 2.7rem;
-      padding: .55rem .7rem;
-      border: 1px solid #c9c8b9;
-      border-radius: .55rem;
-      color: var(--ink);
-      background: white;
-    }
-
-    .field textarea { min-height: 6rem; resize: vertical; }
-    .field-hint, .form-note { margin: 0; color: var(--muted); font-size: .82rem; }
-    .two-columns { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
-    .honeypot {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      clip-path: inset(50%);
-    }
-
-    .submit-button {
-      min-height: 2.8rem;
-      border: 0;
-      border-radius: .6rem;
-      color: white;
-      background: var(--green);
-      font-weight: 700;
-    }
-
-    .submit-button:disabled { opacity: .65; cursor: wait; }
-    .form-message { min-height: 1.5em; margin: 0; font-size: .9rem; }
-    .form-message[data-kind="error"] { color: #a1372c; }
-    .form-message[data-kind="success"] { color: var(--green-dark); }
-
-    footer {
-      padding-block: 0 2rem;
-      color: var(--muted);
-      font-size: .82rem;
-      text-align: center;
-    }
-
-    @media (min-width: 600px) {
-      .hero { padding-block: 5rem 3.25rem; }
-      .event-card { grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1rem; padding: 1.2rem; }
-      .date-block { min-height: 5rem; }
-      .form-grid { grid-template-columns: 1fr 1fr; }
-      .field-wide { grid-column: 1 / -1; }
-    }
-
-    @media (max-width: 420px) {
-      .filter-group { gap: .2rem; }
-      .filter-label { width: 100%; }
-      .chip { padding-inline: .62rem; }
-      .two-columns { gap: .5rem; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Waldorf Tanzkalender</title>
+<meta name="description" content="Abschlussbälle, Tanzabende und weitere Tanzveranstaltungen an Waldorfschulen im Überblick.">
+<meta name="theme-color" content="#14060a">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<style>
+:root{--bg:#0b0507;--red:#c4162a;--red2:#ff4d62;--ink:#f3e8ea;--mute:#b79ca1;--glass:rgba(140,14,32,.16);--line:rgba(255,77,98,.24);color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+background:radial-gradient(900px 520px at 90% -10%,rgba(196,22,42,.38),transparent 60%),radial-gradient(700px 500px at -10% 45%,rgba(110,8,28,.4),transparent 60%),var(--bg);background-attachment:fixed;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3,.date b{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:600;margin:0}
+header,main,.bar>div{max-width:760px;margin:auto}
+header{padding:30px 18px 12px}
+h1{font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.1}
+header p{margin:.5rem 0 0;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;padding:10px 18px;background:rgba(11,5,7,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar>div{display:flex;flex-wrap:wrap;gap:8px 20px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.grp small{color:var(--mute)}
+.chip{font:inherit;font-size:.9rem;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:99px;padding:5px 13px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red2)}
+.chip:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
+main{padding:6px 18px 110px}
+#hint{color:var(--mute);font-size:.85rem}
+h2{font-size:1.1rem;color:var(--red2);margin:26px 0 10px;text-transform:capitalize}
+.card{display:flex;gap:14px;padding:14px;margin-bottom:10px;border:1px solid var(--line);border-radius:16px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.date{min-width:54px;text-align:center;padding-right:12px;border-right:1px solid var(--line)}
+.date b{display:block;font-size:2rem;line-height:1}
+.date span{color:var(--red2);font-size:.85rem}
+.card h3{font-size:1.2rem;margin:4px 0}
+.tag{font-size:.78rem;padding:1px 9px;border:1px solid var(--line);border-radius:99px;color:var(--red2)}
+.meta{margin:2px 0;color:var(--mute);font-size:.92rem}
+summary{color:var(--red2);cursor:pointer;margin-top:6px}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+.fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));font:inherit;font-weight:600;color:#fff;background:var(--red);border:1px solid var(--red2);border-radius:99px;padding:12px 20px;cursor:pointer;box-shadow:0 6px 24px rgba(196,22,42,.45)}
+dialog{width:min(480px,calc(100% - 24px));max-height:92vh;color:var(--ink);background:rgba(20,6,10,.94);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:18px;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+label{display:block;margin-top:10px;font-size:.88rem;color:var(--mute)}
+input,select,textarea{width:100%;margin-top:3px;font:inherit;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.row{display:flex;gap:10px}.row>label{flex:1}
+.hp{position:absolute;left:-9999px}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
+.actions button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:8px 16px;cursor:pointer}
+.actions .go{background:var(--red);border-color:var(--red2);color:#fff}
+#msg{min-height:1.4em;margin:10px 0 0;color:var(--red2)}
+</style>
 </head>
 <body>
-  <header class="hero">
-    <div class="hero-inner">
-      <p class="eyebrow">Begegnen · Tanzen · Feiern</p>
-      <h1>Waldorf<br>Tanzkalender</h1>
-      <p>Finde Bälle und Tanzabende an Waldorfschulen und teile Termine mit der Gemeinschaft.</p>
+<header>
+  <h1>Waldorf Tanzkalender</h1>
+  <p>Abschlussbälle, Tanzabende und mehr an Waldorfschulen.</p>
+  <p id="hint" hidden>Beispieldaten: Die Datenbank ist gerade nicht erreichbar.</p>
+</header>
+<div class="bar"><div>
+  <div class="grp" data-g="region"><small>Region</small>
+    <button class="chip" data-v="alle" aria-pressed="true">Alle</button>
+    <button class="chip" data-v="nord" aria-pressed="false">Nord</button>
+    <button class="chip" data-v="sued" aria-pressed="false">Süd</button></div>
+  <div class="grp" data-g="art"><small>Art</small>
+    <button class="chip" data-v="alle" aria-pressed="true">Alle</button>
+    <button class="chip" data-v="ball" aria-pressed="false">Ball</button>
+    <button class="chip" data-v="tanzabend" aria-pressed="false">Tanzabend</button>
+    <button class="chip" data-v="sonstiges" aria-pressed="false">Weiteres</button></div>
+</div></div>
+<main id="list" aria-live="polite"></main>
+<button class="fab" id="open">Termin melden</button>
+
+<dialog id="dlg">
+  <form id="form">
+    <h3>Termin melden</h3>
+    <label>Titel*<input name="titel" required maxlength="120"></label>
+    <div class="row">
+      <label>Art*<select name="art" required></select></label>
+      <label>Datum*<input name="datum" type="date" required></label>
     </div>
-  </header>
-
-  <nav class="filters" aria-label="Termine filtern">
-    <div class="filters-inner">
-      <div class="filter-group" role="group" aria-label="Region">
-        <span class="filter-label">Region</span>
-        <button class="chip" type="button" data-filter="region" data-value="alle" aria-pressed="true">Alle</button>
-        <button class="chip" type="button" data-filter="region" data-value="nord" aria-pressed="false">Nord</button>
-        <button class="chip" type="button" data-filter="region" data-value="sued" aria-pressed="false">Süd</button>
-      </div>
-      <div class="filter-group" role="group" aria-label="Art der Veranstaltung">
-        <span class="filter-label">Art</span>
-        <button class="chip" type="button" data-filter="art" data-value="alle" aria-pressed="true">Alle</button>
-        <button class="chip" type="button" data-filter="art" data-value="ball" aria-pressed="false">Ball</button>
-        <button class="chip" type="button" data-filter="art" data-value="tanzabend" aria-pressed="false">Tanzabend</button>
-        <button class="chip" type="button" data-filter="art" data-value="sonstiges" aria-pressed="false">Weiteres</button>
-      </div>
+    <div class="row">
+      <label>Beginn<input name="beginn" type="time"></label>
+      <label>Preis<input name="preis" maxlength="60" placeholder="z. B. Spende 6 €"></label>
     </div>
-  </nav>
-
-  <main>
-    <div id="events" aria-live="polite">
-      <p class="empty-state">Termine werden geladen …</p>
+    <label>Ort / Schule*<input name="ort_name" required maxlength="120"></label>
+    <div class="row">
+      <label>Stadt*<input name="stadt" required maxlength="80"></label>
+      <label>Bundesland*<select name="bundesland" required></select></label>
     </div>
-  </main>
+    <label>Beschreibung<textarea name="beschreibung" rows="3" maxlength="1000"></textarea></label>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p id="msg"></p>
+    <div class="actions"><button type="button" id="close">Schließen</button><button class="go">Termin senden</button></div>
+  </form>
+</dialog>
 
-  <button class="report-button" id="open-form" type="button">＋ Termin melden</button>
+<script>
+const SUED=["Baden-Württemberg","Bayern","Hessen","Rheinland-Pfalz","Saarland"];
+const LAENDER=["Baden-Württemberg","Bayern","Berlin","Brandenburg","Bremen","Hamburg","Hessen","Mecklenburg-Vorpommern","Niedersachsen","Nordrhein-Westfalen","Rheinland-Pfalz","Saarland","Sachsen","Sachsen-Anhalt","Schleswig-Holstein","Thüringen"];
+const ARTEN={ball:"Ball",tanzabend:"Tanzabend",sonstiges:"Weiteres"};
+const SAMPLE=[
+{titel:"Tanzabend der Oberstufe",art:"tanzabend",datum:"2027-02-06",einlass:"19:00",beginn:"19:30",ort_name:"Aula der Beispiel-Waldorfschule",stadt:"Stuttgart",bundesland:"Baden-Württemberg",preis:"Spende 5 €",beschreibung:"Offener Tanzabend mit Live-Musik, Anfänger willkommen."},
+{titel:"Abschlussball Klasse 12",art:"ball",datum:"2027-03-20",beginn:"19:00",ort_name:"Festsaal Beispielstadt",stadt:"Hamburg",bundesland:"Hamburg",preis:"12 €",beschreibung:"Festlicher Abschlussball mit Eröffnungswalzer der Klasse."},
+{titel:"Frühlings-Tanzabend",art:"tanzabend",datum:"2027-04-24",einlass:"19:30",beginn:"20:00",ort_name:"Mensa der Beispiel-Waldorfschule",stadt:"Kiel",bundesland:"Schleswig-Holstein",preis:"Eintritt frei"},
+{titel:"Abschlussball der 12. Klasse",art:"ball",datum:"2027-06-26",einlass:"18:30",beginn:"19:30",ort_name:"Stadthalle Beispielstadt",stadt:"München",bundesland:"Bayern",preis:"15 €",beschreibung:"Ball mit Tanzkurs-Auftritten und Mitternachtseinlage."}];
+const $=s=>document.querySelector(s);
+let events=[],f={region:"alle",art:"alle"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(d,o)=>new Date(d+"T12:00").toLocaleDateString("de-DE",o);
+const region=e=>SUED.includes(e.bundesland)?"sued":"nord";
 
-  <dialog id="event-dialog" aria-labelledby="dialog-title">
-    <div class="dialog-content">
-      <div class="dialog-header">
-        <div>
-          <p class="eyebrow">Teile einen Termin</p>
-          <h2 id="dialog-title">Termin melden</h2>
-        </div>
-        <button class="close-button" id="close-form" type="button" aria-label="Formular schließen">×</button>
-      </div>
-      <form id="event-form" class="form-grid">
-        <label class="field field-wide">
-          <span>Titel *</span>
-          <input name="titel" maxlength="160" required>
-        </label>
-        <label class="field">
-          <span>Art *</span>
-          <select name="art" required>
-            <option value="">Bitte auswählen</option>
-            <option value="ball">Ball</option>
-            <option value="tanzabend">Tanzabend</option>
-            <option value="sonstiges">Weiteres</option>
-          </select>
-        </label>
-        <label class="field">
-          <span>Datum *</span>
-          <input name="datum" type="date" required>
-        </label>
-        <label class="field field-wide">
-          <span>Ort / Veranstaltungsort *</span>
-          <input name="ort_name" maxlength="160" required>
-        </label>
-        <label class="field">
-          <span>Stadt *</span>
-          <input name="stadt" maxlength="100" required>
-        </label>
-        <label class="field">
-          <span>Bundesland *</span>
-          <input name="bundesland" maxlength="100" required>
-        </label>
-        <label class="field">
-          <span>Straße</span>
-          <input name="strasse" maxlength="200" autocomplete="street-address">
-        </label>
-        <label class="field">
-          <span>Preis</span>
-          <input name="preis" maxlength="100" placeholder="z. B. 10 €">
-        </label>
-        <div class="field field-wide">
-          <span>Einlass / Beginn</span>
-          <div class="two-columns">
-            <label class="field">
-              <span class="field-hint">Einlass</span>
-              <input name="einlass" type="time">
-            </label>
-            <label class="field">
-              <span class="field-hint">Beginn</span>
-              <input name="beginn" type="time">
-            </label>
-          </div>
-        </div>
-        <label class="field field-wide">
-          <span>Veranstalter</span>
-          <input name="veranstalter" maxlength="160">
-        </label>
-        <label class="field field-wide">
-          <span>Beschreibung</span>
-          <textarea name="beschreibung" maxlength="2000"></textarea>
-        </label>
-        <label class="honeypot" aria-hidden="true">
-          Website <input name="website" tabindex="-1" autocomplete="off">
-        </label>
-        <p class="form-note field-wide">Mit * markierte Felder sind Pflicht. Neue Termine werden vor der Veröffentlichung geprüft.</p>
-        <p class="form-message field-wide" id="form-message" role="status" aria-live="polite"></p>
-        <button class="submit-button field-wide" type="submit">Termin zur Prüfung senden</button>
-      </form>
-    </div>
-  </dialog>
-
-  <footer>Ein gemeinsamer Kalender für Tanzveranstaltungen. Termine werden vor der Veröffentlichung geprüft.</footer>
-
-  <script>
-    const SUED_BUNDESLAENDER = new Set([
-      'baden-württemberg', 'bayern', 'hessen', 'rheinland-pfalz', 'saarland'
-    ]);
-    const ART_LABELS = {
-      ball: 'Ball',
-      tanzabend: 'Tanzabend',
-      sonstiges: 'Weiteres'
-    };
-    const monthFormatter = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric' });
-    const dayMonthFormatter = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: 'short', timeZone: 'UTC' });
-
-    let allEvents = [];
-    const activeFilters = { region: 'alle', art: 'alle' };
-    const eventsContainer = document.querySelector('#events');
-    const dialog = document.querySelector('#event-dialog');
-    const form = document.querySelector('#event-form');
-    const formMessage = document.querySelector('#form-message');
-
-    function eventRegion(bundesland) {
-      return SUED_BUNDESLAENDER.has(bundesland.trim().toLocaleLowerCase('de-DE')) ? 'sued' : 'nord';
-    }
-
-    function createElement(tag, className, text) {
-      const element = document.createElement(tag);
-      if (className) element.className = className;
-      if (text) element.textContent = text;
-      return element;
-    }
-
-    function renderEvents() {
-      const filtered = allEvents.filter((event) =>
-        (activeFilters.region === 'alle' || eventRegion(event.bundesland) === activeFilters.region) &&
-        (activeFilters.art === 'alle' || event.art === activeFilters.art)
-      );
-      eventsContainer.replaceChildren();
-
-      if (filtered.length === 0) {
-        const empty = createElement('section', 'empty-state');
-        empty.append(
-          createElement('h2', '', allEvents.length ? 'Keine passenden Termine' : 'Noch keine Termine'),
-          createElement('p', '', allEvents.length
-            ? 'Für diese Auswahl ist gerade nichts dabei. Probiere einen anderen Filter.'
-            : 'Schau bald wieder vorbei oder melde einen Termin für den Kalender.')
-        );
-        eventsContainer.append(empty);
-        return;
-      }
-
-      const groups = new Map();
-      for (const event of filtered) {
-        const date = new Date(`${event.datum}T00:00:00Z`);
-        const monthKey = event.datum.slice(0, 7);
-        if (!groups.has(monthKey)) groups.set(monthKey, { date, events: [] });
-        groups.get(monthKey).events.push(event);
-      }
-
-      for (const { date, events } of groups.values()) {
-        const section = createElement('section', 'month-section');
-        const heading = createElement('h2', 'month-heading', monthFormatter.format(date));
-        const list = createElement('div', 'event-list');
-        for (const event of events) list.append(createEventCard(event));
-        section.append(heading, list);
-        eventsContainer.append(section);
-      }
-    }
-
-    function createEventCard(event) {
-      const card = createElement('article', 'event-card');
-      const date = new Date(`${event.datum}T00:00:00Z`);
-      const dateBlock = createElement('div', 'date-block');
-      dateBlock.setAttribute('aria-label', dayMonthFormatter.format(date));
-      dateBlock.append(
-        createElement('span', 'date-day', new Intl.DateTimeFormat('de-DE', { day: '2-digit', timeZone: 'UTC' }).format(date)),
-        createElement('span', 'date-month', new Intl.DateTimeFormat('de-DE', { month: 'short', timeZone: 'UTC' }).format(date))
-      );
-
-      const content = createElement('div', 'event-content');
-      content.append(
-        createElement('span', 'event-type', ART_LABELS[event.art] || ART_LABELS.sonstiges),
-        createElement('h3', 'event-title', event.titel),
-        createElement('p', 'event-place', [event.ort_name, event.stadt, event.bundesland].filter(Boolean).join(' · '))
-      );
-
-      const metaItems = [];
-      if (event.einlass) metaItems.push(`Einlass ${event.einlass}`);
-      if (event.beginn) metaItems.push(`Beginn ${event.beginn}`);
-      if (event.preis) metaItems.push(event.preis);
-      if (metaItems.length) {
-        const meta = createElement('p', 'event-meta');
-        metaItems.forEach((item, index) => {
-          const span = createElement('span', '', item);
-          if (index > 0) span.setAttribute('aria-label', `, ${item}`);
-          meta.append(span);
-        });
-        content.append(meta);
-      }
-
-      if (event.beschreibung || event.strasse || event.veranstalter) {
-        const details = document.createElement('details');
-        details.append(createElement('summary', '', 'Mehr zum Termin'));
-        const description = createElement('p', 'description',
-          [event.beschreibung, event.strasse, event.veranstalter && `Veranstalter: ${event.veranstalter}`]
-            .filter(Boolean).join('\n'));
-        details.append(description);
-        content.append(details);
-      }
-      card.append(dateBlock, content);
-      return card;
-    }
-
-    async function loadEvents() {
-      try {
-        const response = await fetch('/api/events');
-        if (!response.ok) throw new Error('Laden fehlgeschlagen');
-        const data = await response.json();
-        allEvents = Array.isArray(data.events) ? data.events : [];
-      } catch {
-        eventsContainer.replaceChildren(createElement('p', 'empty-state', 'Die Termine konnten gerade nicht geladen werden. Bitte versuche es später erneut.'));
-        return;
-      }
-      renderEvents();
-    }
-
-    document.querySelectorAll('[data-filter]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const group = button.dataset.filter;
-        activeFilters[group] = button.dataset.value;
-        document.querySelectorAll(`[data-filter="${group}"]`).forEach((chip) => {
-          chip.setAttribute('aria-pressed', String(chip === button));
-        });
-        renderEvents();
-      });
-    });
-
-    document.querySelector('#open-form').addEventListener('click', () => {
-      formMessage.textContent = '';
-      formMessage.removeAttribute('data-kind');
-      dialog.showModal();
-    });
-    document.querySelector('#close-form').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', (event) => {
-      if (event.target === dialog) dialog.close();
-    });
-
-    form.addEventListener('submit', async (event) => {
-      event.preventDefault();
-      const submitButton = form.querySelector('[type="submit"]');
-      submitButton.disabled = true;
-      formMessage.textContent = 'Deine Meldung wird gesendet …';
-      formMessage.removeAttribute('data-kind');
-
-      try {
-        const response = await fetch('/api/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(Object.fromEntries(new FormData(form)))
-        });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Das hat leider nicht geklappt.');
-        formMessage.textContent = result.message;
-        formMessage.dataset.kind = 'success';
-        form.reset();
-        window.setTimeout(() => dialog.close(), 1800);
-      } catch (error) {
-        formMessage.textContent = error.message || 'Deine Meldung konnte nicht gesendet werden.';
-        formMessage.dataset.kind = 'error';
-      } finally {
-        submitButton.disabled = false;
-      }
-    });
-
-    loadEvents();
-  </script>
+function render(){
+  const list=events.filter(e=>(f.region==="alle"||region(e)===f.region)&&(f.art==="alle"||e.art===f.art));
+  let html="",month="";
+  for(const e of list){
+    const m=fmt(e.datum,{month:"long",year:"numeric"});
+    if(m!==month){month=m;html+=`<h2>${m}</h2>`}
+    const zeit=[e.einlass&&`Einlass ${esc(e.einlass)}`,e.beginn&&`Beginn ${esc(e.beginn)} Uhr`].filter(Boolean).join(", ");
+    html+=`<article class="card"><div class="date"><b>${fmt(e.datum,{day:"numeric"})}</b><span>${fmt(e.datum,{month:"short"})}</span></div>
+<div><span class="tag">${ARTEN[e.art]||"Weiteres"}</span><h3>${esc(e.titel)}</h3>
+<p class="meta">${esc(e.ort_name)}, ${esc(e.stadt)} (${esc(e.bundesland)})</p>
+${zeit||e.preis?`<p class="meta">${[zeit,esc(e.preis)].filter(Boolean).join(", ")}</p>`:""}
+${e.beschreibung?`<details><summary>Mehr</summary><p>${esc(e.beschreibung)}</p></details>`:""}</div></article>`;
+  }
+  $("#list").innerHTML=html||`<p class="empty">Für diese Auswahl gibt es keine Termine. Kennst du einen? Melde ihn über den Button unten.</p>`;
+}
+async function load(){
+  try{const r=await fetch("/api/events");if(!r.ok)throw 0;events=await r.json()}
+  catch{events=SAMPLE;$("#hint").hidden=false}
+  render();
+}
+document.querySelectorAll(".grp").forEach(g=>g.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  f[g.dataset.g]=b.dataset.v;
+  g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  render();
+}));
+$("[name=art]").innerHTML=Object.entries(ARTEN).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+$("[name=bundesland]").innerHTML=LAENDER.map(l=>`<option>${l}</option>`).join("");
+$("#open").onclick=()=>{$("#msg").textContent="";$("#dlg").showModal()};
+$("#close").onclick=()=>$("#dlg").close();
+$("#form").addEventListener("submit",async ev=>{
+  ev.preventDefault();
+  const m=$("#msg");m.textContent="Sende …";
+  try{
+    const r=await fetch("/api/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(ev.target)))});
+    const j=await r.json();if(!r.ok)throw new Error(j.error);
+    m.textContent="Danke! Dein Termin wird geprüft und dann veröffentlicht.";ev.target.reset();
+  }catch(e){m.textContent=e.message&&!/fetch|JSON/i.test(e.message)?e.message:"Das hat nicht geklappt. Bitte versuche es später noch einmal."}
+});
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js"));
+load();
+</script>
 </body>
 </html>

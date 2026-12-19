@@ -1,0 +1,14 @@
+{
+  "name": "Waldorf Tanzkalender",
+  "short_name": "Tanzkalender",
+  "description": "Abschlussbälle und Tanzabende an Waldorfschulen",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0507",
+  "theme_color": "#14060a",
+  "lang": "de",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
