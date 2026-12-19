@@ -5,4 +5,4 @@ pages_build_output_dir = "./public"
 [[d1_databases]]
 binding = "DB"
 database_name = "waldorf-tanzkalender"
-database_id = "YOUR_DATABASE_ID"
+database_id = "983475e4-7407-4a44-9008-fed4ca6f7326"
