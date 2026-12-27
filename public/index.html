@@ -68,6 +68,19 @@
       -webkit-backdrop-filter: blur(14px);
     }
     .filters-inner { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; align-items: center; }
+    .search-control { flex: 1 1 14rem; }
+    .search-control input {
+      width: 100%;
+      min-height: 2rem;
+      padding: .3rem .7rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--ink);
+      background: rgb(255 255 255 / 5%);
+      font: inherit;
+      font-size: .86rem;
+    }
+    .view-controls { display: flex; gap: .3rem; }
     .filter-group { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
     .filter-label { margin-right: .15rem; color: var(--muted); font-size: .78rem; font-weight: 700; }
     .chip {
@@ -123,6 +136,22 @@
     .event-place, .event-meta { margin: .12rem 0 0; color: var(--muted); font-size: .84rem; line-height: 1.35; }
     .event-meta { color: #dcc7cb; }
     .event-meta span + span::before { content: " · "; color: var(--muted); }
+
+    .calendar-toolbar { display: flex; justify-content: space-between; align-items: center; gap: .6rem; margin-block: .4rem .8rem; }
+    .calendar-toolbar[hidden] { display: none; }
+    .calendar-toolbar h2 { margin: 0; color: var(--red-2); font-size: 1.1rem; text-transform: capitalize; }
+    .calendar-nav { display: flex; gap: .35rem; }
+    .calendar-nav button { min-width: 2.2rem; min-height: 2.2rem; padding: .2rem .55rem; border: 1px solid var(--line); border-radius: .6rem; color: var(--ink); background: var(--glass); }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem; }
+    .weekday { padding: .3rem .1rem; color: var(--muted); font-size: .72rem; font-weight: 700; text-align: center; }
+    .calendar-day { min-width: 0; min-height: 5.3rem; padding: .3rem; border: 1px solid var(--line); border-radius: .55rem; background: rgb(255 255 255 / 2%); }
+    .calendar-day[data-outside="true"] { border-color: transparent; background: transparent; }
+    .calendar-day-number { display: block; margin-bottom: .2rem; color: var(--muted); font-size: .76rem; text-align: right; }
+    .calendar-events { display: grid; gap: .2rem; margin: 0; padding: 0; list-style: none; }
+    .calendar-event { overflow: hidden; padding: .18rem .25rem; border-radius: .3rem; color: #fff; background: rgb(196 22 42 / 55%); font-size: .67rem; line-height: 1.25; overflow-wrap: anywhere; }
+    .calendar-event time { color: #ffd1d6; }
+    .calendar-empty { margin: .6rem 0 0; color: var(--muted); font-size: .86rem; }
+    .view-panel[hidden] { display: none; }
 
     details { margin-top: .2rem; }
     summary { width: fit-content; color: var(--red-2); font-size: .82rem; font-weight: 600; cursor: pointer; }
@@ -212,6 +241,10 @@
 
   <nav class="filters" aria-label="Termine filtern">
     <div class="filters-inner">
+      <label class="search-control">
+        <span class="honeypot">Termine suchen</span>
+        <input id="event-search" type="search" placeholder="Termine suchen …" autocomplete="off">
+      </label>
       <div class="filter-group" role="group" aria-label="Region">
         <span class="filter-label">Region</span>
         <button class="chip" type="button" data-filter="region" data-value="alle" aria-pressed="true">Alle</button>
@@ -225,13 +258,28 @@
         <button class="chip" type="button" data-filter="art" data-value="tanzabend" aria-pressed="false">Tanzabend</button>
         <button class="chip" type="button" data-filter="art" data-value="sonstiges" aria-pressed="false">Weiteres</button>
       </div>
+      <div class="view-controls" role="group" aria-label="Ansicht">
+        <button class="chip" type="button" data-view="list" aria-pressed="true">Liste</button>
+        <button class="chip" type="button" data-view="calendar" aria-pressed="false">Kalender</button>
+      </div>
     </div>
   </nav>
 
   <main>
-    <div id="events" aria-live="polite">
+    <div id="events" class="view-panel" aria-live="polite">
       <p class="empty-state">Termine werden geladen …</p>
     </div>
+    <section id="calendar-view" class="view-panel" aria-label="Monatskalender" hidden>
+      <div class="calendar-toolbar" id="calendar-toolbar" hidden>
+        <h2 id="calendar-month"></h2>
+        <div class="calendar-nav">
+          <button id="previous-month" type="button" aria-label="Vorheriger Monat">‹</button>
+          <button id="current-month" type="button">Heute</button>
+          <button id="next-month" type="button" aria-label="Nächster Monat">›</button>
+        </div>
+      </div>
+      <div id="calendar" aria-live="polite"></div>
+    </section>
   </main>
 
   <button class="report-button" id="open-form" type="button">＋ Tanz ankündigen</button>
@@ -313,7 +361,7 @@
         <label class="honeypot" aria-hidden="true">
           Website <input name="website" tabindex="-1" autocomplete="off">
         </label>
-        <p class="form-note field-wide">Mit * markierte Felder sind Pflicht. Neue Termine werden vor der Veröffentlichung geprüft.</p>
+        <p class="form-note field-wide">Mit * markierte Felder sind Pflicht. Neue Termine werden vor der Veröffentlichung geprüft. Das Datum darf höchstens zwei Jahre in der Zukunft liegen; pro Stunde sind höchstens drei Meldungen möglich.</p>
         <p class="form-message field-wide" id="form-message" role="status" aria-live="polite"></p>
         <button class="submit-button field-wide" type="submit">Zur Prüfung senden</button>
       </form>
@@ -335,10 +383,16 @@
     const dayMonthFormatter = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: 'short', timeZone: 'UTC' });
     const dayFormatter = new Intl.DateTimeFormat('de-DE', { day: '2-digit', timeZone: 'UTC' });
     const monthShortFormatter = new Intl.DateTimeFormat('de-DE', { month: 'short', timeZone: 'UTC' });
+    const calendarMonthFormatter = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
     let allEvents = [];
-    const activeFilters = { region: 'alle', art: 'alle' };
+    const activeFilters = { region: 'alle', art: 'alle', search: '' };
+    const activeView = { type: 'list', year: new Date().getFullYear(), month: new Date().getMonth() };
     const eventsContainer = document.querySelector('#events');
+    const calendarView = document.querySelector('#calendar-view');
+    const calendarContainer = document.querySelector('#calendar');
+    const calendarToolbar = document.querySelector('#calendar-toolbar');
+    const calendarMonth = document.querySelector('#calendar-month');
     const dialog = document.querySelector('#event-dialog');
     const form = document.querySelector('#event-form');
     const formMessage = document.querySelector('#form-message');
@@ -354,11 +408,33 @@
       return element;
     }
 
+    function normalizeSearch(value) {
+      return String(value || '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('de-DE');
+    }
+
+    function getVisibleEvents() {
+      const query = normalizeSearch(activeFilters.search.trim());
+      return allEvents.filter((event) => {
+        const matchesFilters =
+          (activeFilters.region === 'alle' || eventRegion(event.bundesland) === activeFilters.region) &&
+          (activeFilters.art === 'alle' || event.art === activeFilters.art);
+        const searchableText = normalizeSearch([
+          event.titel, event.ort_name, event.strasse, event.stadt, event.bundesland,
+          event.veranstalter, event.beschreibung
+        ].join(' '));
+        return matchesFilters && (!query || searchableText.includes(query));
+      });
+    }
+
     function renderEvents() {
-      const filtered = allEvents.filter((event) =>
-        (activeFilters.region === 'alle' || eventRegion(event.bundesland) === activeFilters.region) &&
-        (activeFilters.art === 'alle' || event.art === activeFilters.art)
-      );
+      const filtered = getVisibleEvents();
+      eventsContainer.hidden = activeView.type !== 'list';
+      calendarView.hidden = activeView.type !== 'calendar';
+      if (activeView.type === 'calendar') {
+        renderCalendar(filtered);
+        return;
+      }
+
       eventsContainer.replaceChildren();
 
       if (filtered.length === 0) {
@@ -389,6 +465,68 @@
         section.append(heading, list);
         eventsContainer.append(section);
       }
+    }
+
+    function renderCalendar(filtered) {
+      calendarToolbar.hidden = false;
+      calendarMonth.textContent = calendarMonthFormatter.format(
+        new Date(Date.UTC(activeView.year, activeView.month, 1))
+      );
+      calendarContainer.replaceChildren();
+
+      const grid = createElement('div', 'calendar-grid');
+      const weekdays = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+      for (const weekday of weekdays) {
+        const label = createElement('span', 'weekday', weekday);
+        label.setAttribute('aria-hidden', 'true');
+        grid.append(label);
+      }
+
+      const firstWeekday = new Date(Date.UTC(activeView.year, activeView.month, 1));
+      const offset = (firstWeekday.getUTCDay() + 6) % 7;
+      const daysInMonth = new Date(Date.UTC(activeView.year, activeView.month + 1, 0)).getUTCDate();
+      const monthPrefix = `${activeView.year}-${String(activeView.month + 1).padStart(2, '0')}-`;
+
+      for (let index = 0; index < offset; index += 1) {
+        const blank = createElement('div', 'calendar-day');
+        blank.dataset.outside = 'true';
+        blank.setAttribute('aria-hidden', 'true');
+        grid.append(blank);
+      }
+
+      for (let day = 1; day <= daysInMonth; day += 1) {
+        const dateString = `${monthPrefix}${String(day).padStart(2, '0')}`;
+        const date = new Date(`${dateString}T00:00:00Z`);
+        const dayEvents = filtered.filter((event) => event.datum === dateString);
+        const cell = createElement('div', 'calendar-day');
+        const dayNumber = createElement('span', 'calendar-day-number', String(day));
+        dayNumber.setAttribute('aria-label', dayMonthFormatter.format(date));
+        const list = createElement('ul', 'calendar-events');
+
+        for (const event of dayEvents) {
+          const item = createElement('li', 'calendar-event');
+          if (event.beginn) {
+            const time = createElement('time', '', event.beginn);
+            item.append(time, document.createTextNode(' '));
+          }
+          item.append(document.createTextNode(event.titel));
+          list.append(item);
+        }
+        cell.append(dayNumber, list);
+        grid.append(cell);
+      }
+      calendarContainer.append(grid);
+
+      if (!filtered.some((event) => event.datum.startsWith(monthPrefix))) {
+        calendarContainer.append(createElement('p', 'calendar-empty', 'In diesem Monat gibt es mit diesen Filtern keine Termine.'));
+      }
+    }
+
+    function changeCalendarMonth(offset) {
+      const next = new Date(Date.UTC(activeView.year, activeView.month + offset, 1));
+      activeView.year = next.getUTCFullYear();
+      activeView.month = next.getUTCMonth();
+      renderEvents();
     }
 
     function createEventCard(event) {
@@ -457,6 +595,28 @@
         });
         renderEvents();
       });
+    });
+
+    document.querySelector('#event-search').addEventListener('input', (event) => {
+      activeFilters.search = event.target.value;
+      renderEvents();
+    });
+    document.querySelectorAll('[data-view]').forEach((button) => {
+      button.addEventListener('click', () => {
+        activeView.type = button.dataset.view;
+        document.querySelectorAll('[data-view]').forEach((viewButton) => {
+          viewButton.setAttribute('aria-pressed', String(viewButton === button));
+        });
+        renderEvents();
+      });
+    });
+    document.querySelector('#previous-month').addEventListener('click', () => changeCalendarMonth(-1));
+    document.querySelector('#next-month').addEventListener('click', () => changeCalendarMonth(1));
+    document.querySelector('#current-month').addEventListener('click', () => {
+      const today = new Date();
+      activeView.year = today.getFullYear();
+      activeView.month = today.getMonth();
+      renderEvents();
     });
 
     document.querySelector('#open-form').addEventListener('click', () => {
