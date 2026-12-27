@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#14060a">
+  <title>Terminverwaltung · Waldorf Tanzkalender</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #f3e8ea;
+      background: #0b0507;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(900px 520px at 90% -10%, rgb(196 22 42 / 30%), transparent 60%), #0b0507; }
+    header, main { width: min(100% - 2rem, 900px); margin-inline: auto; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1.3rem; }
+    .header-actions { display: flex; align-items: center; gap: .8rem; }
+    h1, h2 { font-family: Georgia, serif; }
+    h1 { margin: 0; font-size: clamp(1.5rem, 5vw, 2rem); }
+    header a { color: #ff7583; }
+    main { padding-bottom: 3rem; }
+    .status { min-height: 1.5rem; color: #b79ca1; }
+    .event { margin-block: .8rem; padding: 1rem; border: 1px solid rgb(255 77 98 / 28%); border-radius: .9rem; background: rgb(140 14 32 / 14%); }
+    .event h2 { margin: 0; font-size: 1.25rem; }
+    .meta { color: #d3b8bd; }
+    .description { white-space: pre-line; overflow-wrap: anywhere; }
+    .badge { display: inline-block; margin-bottom: .4rem; padding: .15rem .55rem; border-radius: 999px; background: rgb(255 77 98 / 16%); color: #ff9aa4; font-size: .78rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+    button { min-height: 2.5rem; padding: .5rem .85rem; border: 1px solid #ff4d62; border-radius: .6rem; color: white; background: #a8121f; font: inherit; font-weight: 650; cursor: pointer; }
+    button.secondary { border-color: rgb(255 77 98 / 40%); background: transparent; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .empty { padding: 1.5rem; border: 1px dashed rgb(255 77 98 / 28%); border-radius: .9rem; color: #b79ca1; text-align: center; }
+    .login { width: min(100%, 28rem); margin: 3rem auto; padding: 1.2rem; border: 1px solid rgb(255 77 98 / 28%); border-radius: .9rem; background: rgb(140 14 32 / 14%); }
+    .login h2 { margin-top: 0; }
+    .login form { display: grid; gap: .8rem; }
+    .login label { display: grid; gap: .3rem; color: #d3b8bd; }
+    .login input { width: 100%; min-height: 2.7rem; padding: .5rem .7rem; border: 1px solid rgb(255 77 98 / 40%); border-radius: .55rem; color: #f3e8ea; background: #16090d; font: inherit; }
+    .login-message { min-height: 1.4em; margin: 0; color: #ff9aa4; }
+    [hidden] { display: none !important; }
+    @media (min-width: 640px) { .event { padding: 1.2rem 1.4rem; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Terminverwaltung</h1>
+    <div class="header-actions">
+      <button class="secondary" id="logout" type="button" hidden>Abmelden</button>
+      <a href="/">Zum Kalender</a>
+    </div>
+  </header>
+  <main>
+    <p class="status" id="status" role="status" aria-live="polite">Verbindung wird geprüft …</p>
+    <section class="login" id="login" hidden aria-labelledby="login-title">
+      <h2 id="login-title">Admin-Anmeldung</h2>
+      <form id="login-form">
+        <label for="admin-password">Admin-Passwort</label>
+        <input id="admin-password" name="password" type="password" autocomplete="current-password" required maxlength="256">
+        <p class="login-message" id="login-message" role="alert" aria-live="polite"></p>
+        <button id="login-submit" type="submit">Anmelden</button>
+      </form>
+    </section>
+    <div id="events" hidden></div>
+  </main>
+  <script>
+    const eventsContainer = document.querySelector('#events');
+    const status = document.querySelector('#status');
+    const loginPanel = document.querySelector('#login');
+    const loginForm = document.querySelector('#login-form');
+    const loginMessage = document.querySelector('#login-message');
+    const logoutButton = document.querySelector('#logout');
+    const dateFormatter = new Intl.DateTimeFormat('de-DE', {
+      dateStyle: 'long',
+      timeZone: 'UTC'
+    });
+
+    function element(tag, text, className) {
+      const node = document.createElement(tag);
+      if (text) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function showLogin(message = '') {
+      loginPanel.hidden = false;
+      eventsContainer.hidden = true;
+      logoutButton.hidden = true;
+      loginMessage.textContent = message;
+      status.textContent = 'Bitte melde dich an, um Termine zu verwalten.';
+    }
+
+    function showAdmin() {
+      loginPanel.hidden = true;
+      eventsContainer.hidden = false;
+      logoutButton.hidden = false;
+      loginMessage.textContent = '';
+    }
+
+    function renderEvent(event) {
+      const card = element('article', '', 'event');
+      card.append(element('span', event.status === 'pending' ? 'Offen' : 'Freigegeben', 'badge'));
+      card.append(element('h2', event.titel));
+      card.append(element('p', [
+        dateFormatter.format(new Date(`${event.datum}T00:00:00Z`)),
+        event.beginn && `Beginn ${event.beginn}`,
+        event.einlass && `Einlass ${event.einlass}`
+      ].filter(Boolean).join(' · '), 'meta'));
+      card.append(element('p', [
+        event.ort_name, event.strasse, event.stadt, event.bundesland
+      ].filter(Boolean).join(' · '), 'meta'));
+      if (event.preis || event.veranstalter) {
+        card.append(element('p', [
+          event.preis,
+          event.veranstalter && `Veranstalter: ${event.veranstalter}`
+        ].filter(Boolean).join(' · '), 'meta'));
+      }
+      if (event.beschreibung) card.append(element('p', event.beschreibung, 'description'));
+
+      const actions = element('div', '', 'actions');
+      if (event.status === 'pending') {
+        const approve = element('button', 'Freigeben');
+        approve.type = 'button';
+        approve.addEventListener('click', () => updateEvent(event.id, 'approve', approve));
+        actions.append(approve);
+      }
+      const remove = element('button', event.status === 'pending' ? 'Ablehnen und löschen' : 'Löschen', 'secondary');
+      remove.type = 'button';
+      remove.addEventListener('click', () => updateEvent(event.id, 'delete', remove));
+      actions.append(remove);
+      card.append(actions);
+      return card;
+    }
+
+    async function loadEvents() {
+      showAdmin();
+      try {
+        const response = await fetch('/api/admin/events', { cache: 'no-store' });
+        const data = await response.json();
+        if (response.status === 401) {
+          showLogin(data.error || 'Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.');
+          return;
+        }
+        if (!response.ok) throw new Error(data.error || 'Die Verwaltung konnte nicht geladen werden.');
+        showAdmin();
+        eventsContainer.replaceChildren();
+        if (!data.events.length) {
+          eventsContainer.append(element('p', 'Keine Termine zur Verwaltung vorhanden.', 'empty'));
+        } else {
+          for (const event of data.events) eventsContainer.append(renderEvent(event));
+        }
+        status.textContent = `${data.events.filter((event) => event.status === 'pending').length} offene Meldungen`;
+      } catch (error) {
+        eventsContainer.replaceChildren();
+        status.textContent = error.message || 'Die Verwaltung konnte nicht geladen werden.';
+      }
+    }
+
+    async function checkSession() {
+      try {
+        const response = await fetch('/api/admin/auth', { cache: 'no-store' });
+        const data = await response.json();
+        if (!response.ok) {
+          showLogin(data.error || 'Die Anmeldung konnte nicht geprüft werden.');
+          return;
+        }
+        if (data.authenticated) await loadEvents();
+        else showLogin();
+      } catch {
+        showLogin('Der Admin-Zugang konnte gerade nicht erreicht werden.');
+      }
+    }
+
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const submit = document.querySelector('#login-submit');
+      submit.disabled = true;
+      loginMessage.textContent = 'Anmeldung wird geprüft …';
+      try {
+        const response = await fetch('/api/admin/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: new FormData(loginForm).get('password') })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Die Anmeldung ist fehlgeschlagen.');
+        loginForm.reset();
+        await loadEvents();
+      } catch (error) {
+        loginMessage.textContent = error.message || 'Die Anmeldung ist fehlgeschlagen.';
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    logoutButton.addEventListener('click', async () => {
+      logoutButton.disabled = true;
+      try {
+        const response = await fetch('/api/admin/auth', { method: 'DELETE' });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Das Abmelden ist fehlgeschlagen.');
+        eventsContainer.replaceChildren();
+        showLogin('Du bist abgemeldet.');
+      } catch (error) {
+        status.textContent = error.message || 'Das Abmelden ist fehlgeschlagen.';
+      } finally {
+        logoutButton.disabled = false;
+      }
+    });
+
+    async function updateEvent(id, action, button) {
+      if (action === 'delete' && !window.confirm('Diesen Termin wirklich löschen?')) return;
+      button.disabled = true;
+      try {
+        const response = await fetch('/api/admin/events', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, action })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Die Änderung ist fehlgeschlagen.');
+        await loadEvents();
+      } catch (error) {
+        button.disabled = false;
+        status.textContent = error.message || 'Die Änderung ist fehlgeschlagen.';
+      }
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
